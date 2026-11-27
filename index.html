@@ -607,7 +607,10 @@ async function deleteItem(listId, itemId) {
 async function uploadFile(folderPath, fileName, file) {
   const token = await getToken();
   if (!token) throw new Error('Geen token');
-  const url = `https://graph.microsoft.com/v1.0/sites/${CONFIG.siteId}/drive/root:/${folderPath}/${fileName}:/content`;
+  // Bij hostname:/path notatie moet de colon-notatie volledig doorgezet worden:
+  // /sites/host:/sitepath:/drive/root:/bestandspad:/content
+  const siteSegment = CONFIG.siteId.includes(':/') ? `${CONFIG.siteId}:` : CONFIG.siteId;
+  const url = `https://graph.microsoft.com/v1.0/sites/${siteSegment}/drive/root:/${folderPath}/${fileName}:/content`;
   const r = await fetch(url, {
     method: 'PUT',
     headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': file.type || 'application/octet-stream' },
