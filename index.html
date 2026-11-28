@@ -1709,11 +1709,29 @@ function closeModal() { const m = document.getElementById('modal-bg'); if (m) m.
 // INIT
 // ════════════════════════════════════════════════════════════════
 async function boot() {
+  if (window._booting) return;
+  window._booting = true;
+  try { await bootInner(); } finally { window._booting = false; }
+}
+async function bootInner() {
   try {
     await msalApp.initialize();
     await msalApp.handleRedirectPromise();
     if (window.location.hash && window.location.hash.startsWith('#code=')) {
       window.history.replaceState({}, document.title, window.location.pathname);
+    }
+
+    // In het portaal: eerst op het token van het portaal wachten (en het opnieuw opvragen),
+    // anders valt de app terug op een MSAL-sessie die in een iframe niet werkt.
+    if (window.self !== window.top && !window._portalToken) {
+      for (let i = 0; i < 12 && !window._portalToken; i++) {
+        if (i % 4 === 0) { try { window.parent.postMessage({ type: 'APP_READY' }, 'https://lon-ka.github.io'); } catch(e) {} }
+        await new Promise(r => setTimeout(r, 500));
+      }
+      if (!window._portalToken) {
+        showError('Geen token ontvangen van het portaal. Ga terug naar het portaal, meld opnieuw aan en open de app opnieuw.');
+        return;
+      }
     }
 
     if (window._portalToken) {
