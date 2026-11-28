@@ -627,7 +627,7 @@ async function uploadFile(folderPath, fileName, file) {
     headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': file.type || 'application/octet-stream' },
     body: file,
   });
-  if (!r.ok) { const t = await r.text(); throw new Error(`Upload ${r.status}: ${t.slice(0,200)}`); }
+  if (!r.ok) { const t = await r.text(); throw new Error(`[v3] Upload ${r.status} (${driveId.slice(0,12)}…/${pad}): ${t.slice(0,160)}`); }
   return r.json();
 }
 
